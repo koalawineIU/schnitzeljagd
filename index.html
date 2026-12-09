@@ -294,12 +294,13 @@ function renderAdmin(resultGame,resultEnc){
       h('ol',{class:'steps'},
         h('li',{},'„Neues Formular“ wählen.'),
         h('li',{},'„Text“ wählen.'),
+        h('li',{},'Als Titel eintragen: „Schnitzeljagd: Jetzt dein Ergebnis absenden“.'),
         h('li',{},'Als Frage eintragen: „Sende den Code ab, ohne ihn vorher zu verändern“.'),
         h('li',{},'„Lange Antwort“ und „Erforderlich“ beides ankreuzen.'),
         h('li',{},'Oben rechts bei den „…“ auf „Vorab ausgefüllte URL abrufen“ gehen.'),
         h('li',{},'„Vorab ausgefüllte Antworten aktivieren“ und in das Antwortfeld das Wort CODE eingeben.'),
         h('li',{},'Den vorab ausgefüllten Link kopieren und hier unten eingeben.')),
-      h('p',{class:'help',style:'margin-top:14px'},'In Forms unter „Antworten“ → „In Excel öffnen“ siehst du später alle Einreichungen. Mit dem Tool ganz unten auf dieser Seite entschlüsselst du die Codes und siehst, wer der Sieger ist, sortiert nach Punkten und dann nach Zeit.'),
+      h('p',{class:'help',style:'margin-top:14px'},'In Forms unter „Antworten“ → „In Excel öffnen“ siehst du später alle Einreichungen. Mit dem Tool ganz unten hier auf dieser Seite entschlüsselst du die Codes und siehst, wer der Sieger ist, sortiert nach Punkten und dann nach Zeit.'),
       h('p',{class:'help'},'Empfehlung: Stelle in den Forms-Einstellungen „Nur Personen in meiner Organisation können antworten“ ein. Dann ist die Anmeldung mit dem Study-Konto sicher belegt.'),
       h('div',{class:'grid',style:'margin-top:16px'},
         field('f-form','Vorausgefüllter Formular-Link',textIn('f-form','formUrl','https://forms.office.com/…&r…=CODE'),{req:true,span:true}))),
@@ -322,11 +323,9 @@ function checkerCard(){
     toks.forEach(function(t){
       var r=readCode(t);
       if(!r||!r.ok||!r.p||!r.p.n){rows.push({st:'ungültig',cls:'bad',name:'(Code verändert oder beschädigt)',t:t});return}
-      var p=r.p,em=String(p.e||'').toLowerCase(),key=p.i+'|'+em;
-      var okMail=em.slice(-DOMAIN.length-1)==='@'+DOMAIN;
-      var o={game:p.i,name:p.n[0],members:p.n.slice(1).join(', '),email:em,pts:p.p,max:p.m,sec:p.t,fin:p.f};
-      if(!okMail){o.st='keine Study-Adresse';o.cls='bad'}
-      else if(seen[key]){o.st='doppelt';o.cls='dup'}
+      var p=r.p,key=t;
+      var o={game:p.i,name:p.n[0],members:p.n.slice(1).join(', '),pts:p.p,max:p.m,sec:p.t,fin:p.f};
+      if(seen[key]){o.st='doppelt';o.cls='dup'}
       else{o.st='gültig';o.cls='ok';seen[key]=1}
       rows.push(o);
     });
@@ -341,23 +340,23 @@ function checkerCard(){
   function draw(){
     if(!rows.length){out.replaceChildren(h('p',{class:'help'},'Keine gültigen Codes gefunden.'));return}
     var ok=rows.filter(function(r){return r.cls==='ok'}).length;
-    var tb=h('table',{},h('thead',{},h('tr',{},['Rang','Spiel','Name / Team','Mitglieder','Study-E-Mail','Punkte','Dauer','Status'].map(function(x){return h('th',{},x)}))),
+    var tb=h('table',{},h('thead',{},h('tr',{},['Rang','Spiel','Name / Team','Mitglieder','Punkte','Dauer','Status'].map(function(x){return h('th',{},x)}))),
       h('tbody',{},rows.map(function(r){
         return h('tr',{class:r.cls==='bad'?'bad':r.cls==='dup'?'dup':(r.rank===1?'win':'')},
-          h('td',{},r.rank?r.rank+(r.tie?' (Los)':''):'–'),h('td',{},r.game||''),h('td',{},r.name),h('td',{},r.members||''),h('td',{},r.email||''),
+          h('td',{},r.rank?r.rank+(r.tie?' (Los)':''):'–'),h('td',{},r.game||''),h('td',{},r.name),h('td',{},r.members||''),
           h('td',{},r.pts!=null?r.pts+' / '+r.max:''),h('td',{},r.sec!=null?dur(r.sec):''),h('td',{},r.st));
       })));
     out.replaceChildren(h('p',{class:'help',style:'margin-top:14px'},rows.length+' Einreichungen, '+ok+' gültig. Rang 1 gewinnt. Bei gleichen Punkten entscheidet die kürzere Dauer, bei „(Los)“ ein Losentscheid.'),
       h('div',{class:'tblwrap'},tb),
       h('div',{class:'row',style:'margin-top:14px'},h('button',{type:'button',class:'btn ghost',onclick:function(){
         var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
-        var head=['Rang','Spiel','Name/Team','Mitglieder','Study-E-Mail','Punkte','Maximal','Dauer (mm:ss)','Abgeschlossen','Status'];
-        var lines=[head.map(q).join(';')].concat(rows.map(function(r){return [r.rank||'',r.game||'',r.name,r.members||'',r.email||'',r.pts,r.max,r.sec!=null?dur(r.sec):'',r.fin?fmtTime(r.fin):'',r.st].map(q).join(';')}));
+        var head=['Rang','Spiel','Name/Team','Mitglieder','Punkte','Maximal','Dauer (mm:ss)','Abgeschlossen','Status'];
+        var lines=[head.map(q).join(';')].concat(rows.map(function(r){return [r.rank||'',r.game||'',r.name,r.members||'',r.pts,r.max,r.sec!=null?dur(r.sec):'',r.fin?fmtTime(r.fin):'',r.st].map(q).join(';')}));
         download('Schnitzeljagd-Auswertung.csv','\ufeff'+lines.join('\r\n'),'text/csv');
       }},'Als CSV für Excel herunterladen')));
   }
   return h('div',{class:'card'},h('h2',{},'Ergebnisse auswerten'),
-    h('p',{class:'lead'},'Prüft die Ergebniscodes, sortiert nach Punkten und Dauer und zeigt den Sieger. Veränderte Codes und doppelte Study-Adressen werden markiert.'),
+    h('p',{class:'lead'},'Prüft die Ergebniscodes, sortiert nach Punkten und Dauer und zeigt den Sieger. Veränderte und doppelt eingereichte Codes werden markiert. Wer einen Code eingereicht hat, steht in Excel neben dem Code (Spalten „Name“ und „E-Mail“ von Forms).'),
     ta,h('div',{class:'row',style:'margin-top:12px'},h('button',{type:'button',class:'btn',onclick:run},'Auswerten')),out);
 }
 
@@ -395,7 +394,7 @@ function renderGame(g){
     setApp(head(),h('div',{class:'card center'},
       h('p',{class:'sub',style:'margin:0'},'Zeitraum: '+fmt(g.von)+' bis '+fmt(g.bis)+' · '+n+(n===1?' Frage':' Fragen')),
       g.intro?h('p',{style:'white-space:pre-wrap;margin:16px 0 0'},g.intro):null,
-      h('p',{class:'help',style:'margin-top:16px'},'Du kannst die Schnitzeljagd nur einmal spielen. Melde dich mit deiner Study-E-Mail-Adresse (@'+DOMAIN+') an. Am Ende reichst du dein Ergebnis über ein Formular ein.'),
+      h('p',{class:'help',style:'margin-top:16px'},'Du kannst die Schnitzeljagd nur einmal spielen. Am Ende reichst du dein Ergebnis über ein Formular ein und meldest dich dort mit deiner Study-E-Mail-Adresse (@'+DOMAIN+') an.'),
       s==='plan'&&!st.force?h('div',{class:'msg',style:'border-color:var(--warn);color:var(--warn)'},'Die Schnitzeljagd startet am '+fmt(g.von)+'. Komm dann wieder.'):null,
       s==='done'&&!st.force?h('div',{class:'msg err'},'Die Schnitzeljagd ist seit dem '+fmt(g.bis)+' beendet.'):null,
       open?h('div',null,h('p',{class:'lbl',style:'margin-top:22px'},'Spielmodus'),
@@ -417,24 +416,18 @@ function renderGame(g){
     memberFields();
     var sel=st.mode==='team'?h('div',{class:'field',style:'margin-bottom:14px'},h('label',{for:'cnt'},'Anzahl Spieler (max. 3)'),
       h('select',{id:'cnt',onchange:function(e){cnt=parseInt(e.target.value,10);memberFields()}},h('option',{value:'2'},'2'),h('option',{value:'3'},'3'))):null;
-    var mail=h('div',{class:'field',style:'margin-bottom:14px'},h('label',{for:'mail'},st.mode==='team'?'Study-E-Mail des Teams (eine Person genügt)':'Deine Study-E-Mail-Adresse'),
-      h('input',{type:'email',id:'mail',autocomplete:'email',placeholder:'vorname.nachname@'+DOMAIN}));
     var form=h('form',{onsubmit:function(e){
       e.preventDefault();
       var names=[],tn=document.getElementById('teamName');
       if(tn)names.push(tn.value.trim());
       for(var i=0;i<(st.mode==='team'?cnt:1);i++)names.push(document.getElementById('m'+i).value.trim());
       if(names.some(function(x){return !x}))return err.replaceChildren(h('div',{class:'msg err',role:'alert'},'Bitte alle Namen ausfüllen.'));
-      var em=document.getElementById('mail').value.trim().toLowerCase();
-      var okFmt=/^[^\s@]+@[^\s@]+$/.test(em),dom=em.split('@')[1]||'';
-      if(!okFmt||!(dom===DOMAIN||dom.slice(-DOMAIN.length-1)==='.'+DOMAIN))
-        return err.replaceChildren(h('div',{class:'msg err',role:'alert'},'Bitte melde dich mit deiner Study-E-Mail-Adresse an (Endung @'+DOMAIN+').'));
-      st.names=names;st.email=em;st.score=0;st.qi=0;st.doneN=0;st.log=[];st.startedAt=Date.now();beginQuestion(0,[]);st.screen='quiz';persist();show();
-    }},sel,inputs,mail,st.mode==='team'?h('div',{class:'notice',style:'margin:0 0 14px'},TEAM_NOTE):null,err,
+      st.names=names;st.email='';st.score=0;st.qi=0;st.doneN=0;st.log=[];st.startedAt=Date.now();beginQuestion(0,[]);st.screen='quiz';persist();show();
+    }},sel,inputs,st.mode==='team'?h('div',{class:'notice',style:'margin:0 0 14px'},TEAM_NOTE):null,err,
       h('p',{class:'help'},'Hinweis: Das Spiel kann nur einmal gespielt werden. Ein Neuladen der Seite setzt es nicht zurück.'),
       h('div',{class:'row',style:'margin-top:12px'},h('button',{type:'submit',class:'btn'},'Spiel starten'),
       h('button',{type:'button',class:'btn ghost',onclick:function(){st.screen='start';show()}},'Zurück')));
-    setApp(head(),h('div',{class:'card'},h('h2',{style:'text-align:center;margin-bottom:18px'},'Anmeldung'),form));
+    setApp(head(),h('div',{class:'card'},h('h2',{style:'text-align:center;margin-bottom:18px'},'Deine Informationen'),form));
   }
   function beginQuestion(att,wrong){
     st.attempts=att||0;st.wrong=wrong||[];st.fb=null;st.lock=false;st.reveal=false;
@@ -479,7 +472,7 @@ function renderGame(g){
     else{st.screen='end';show();confetti()}
   }
   /* ---- Ergebnis einreichen ---- */
-  function codePayload(){return {i:g.id,n:st.names,e:st.email,p:st.score,m:maxPts,t:Math.max(1,Math.round(((st.finishedAt||Date.now())-(st.startedAt||Date.now()))/1000)),f:st.finishedAt||Date.now(),k:st.mode==='team'?'T':'S'}}
+  function codePayload(){return {i:g.id,n:st.names,p:st.score,m:maxPts,t:Math.max(1,Math.round(((st.finishedAt||Date.now())-(st.startedAt||Date.now()))/1000)),f:st.finishedAt||Date.now(),k:st.mode==='team'?'T':'S'}}
   function formLink(code){return g.formUrl.replace(/([?&][^=&]+=)CODE(?=&|$)/,function(m,a){return a+encodeURIComponent(code)})}
   var timer=null;
   function drawEnd(){
