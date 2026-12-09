@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campusschnitzeljagd</title>
+<style>
+:root{--bg:#0a0a0a;--surface:#161616;--surface2:#1f1f1f;--line:rgba(255,255,255,.16);--fg:#fff;--muted:#a8a8a8;--accent:#00ff00;--bad:#ff5a5a;--warn:#ffcf4d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.55;padding:24px 16px}
+.wrap{max-width:780px;margin:0 auto;min-width:0}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,6vw,2.5rem);text-transform:uppercase;letter-spacing:2px;text-align:center}
+h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:1px}
+.glow{text-shadow:0 0 18px var(--accent),0 0 36px var(--accent)}
+.sub{color:var(--muted);text-align:center;margin:6px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,28px);margin-top:20px;min-width:0}
+.card>h2{margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label,.lbl{font-size:.8rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+input[type=text],input[type=date],input[type=email],textarea,select{width:100%;padding:12px;font:inherit;color:var(--fg);background:var(--surface2);border:2px solid var(--line);border-radius:10px;min-width:0}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border:none;border-radius:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;background:var(--accent);color:#000;box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent);transition:transform .2s;text-decoration:none}
+.btn:hover{transform:scale(1.03)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--surface2);color:var(--fg);box-shadow:none;border:1px solid var(--line);padding:10px 16px;font-size:.85rem}
+.btn.danger{color:var(--bad)}
+.btn:focus-visible,.opt:focus-visible,.swatch:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.qcard{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.optrow{display:flex;gap:10px;align-items:center}
+.optrow input[type=radio]{accent-color:var(--accent);width:20px;height:20px;flex:none}
+.hint-s{font-size:.85rem;color:var(--muted)}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;border-radius:10px;border:3px solid transparent;cursor:pointer}
+.swatch[aria-pressed=true]{border-color:#fff;transform:scale(1.1)}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}
+.linkrow input{flex:1 1 220px;font-size:.9rem}
+.msg{padding:12px 14px;border-radius:10px;border:2px solid var(--line);margin-top:14px}
+.msg.err{border-color:var(--bad);color:var(--bad)}
+.result{border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.center{text-align:center}
+.mode{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.mode .btn{flex:1 1 150px}
+.progress{height:8px;background:#333;border-radius:10px;overflow:hidden;margin:8px 0 18px}
+.progress>i{display:block;height:100%;background:var(--accent);box-shadow:0 0 12px var(--accent);transition:width .5s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-size:.85rem;gap:10px;flex-wrap:wrap}
+.qtext{font-size:clamp(1.15rem,4vw,1.5rem);font-weight:600;text-align:center;margin:18px 0}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;font-size:1.05rem;color:var(--fg);background:var(--surface2);border:2px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.opt b{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--bg);color:var(--accent)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.wrong{border-color:var(--bad);color:var(--bad);opacity:.7;text-decoration:line-through}
+.opt.right{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface2))}
+.fb{margin-top:16px;padding:12px;border-radius:10px;text-align:center;font-weight:700;border:2px solid}
+.fb.ok{color:var(--accent);border-color:var(--accent)}
+.fb.no{color:var(--bad);border-color:var(--bad)}
+.tip{margin-top:14px;padding:12px 14px;border-left:4px solid var(--accent);background:var(--surface2);border-radius:4px}
+.team{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}
+.team div::before{content:"→ ";color:var(--accent);font-weight:700}
+.final{font-size:3.4rem;font-weight:700;color:var(--accent);margin:8px 0}
+.box{border:2px solid var(--accent);border-radius:12px;padding:18px;text-align:left;margin-top:22px}
+.box dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:12px}
+.box dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.confetti{position:fixed;top:-40px;pointer-events:none;animation:fall 3s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}.btn,.progress>i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><p class="sub">Lade …</p></div>
+<script type="application/json" id="cfg">null</script>
+<script>
+(function(){
+'use strict';
+var SRC='<!doctype html>'+document.documentElement.outerHTML;
+var COLORS={green:'#00ff00',cyan:'#00f8ff',yellow:'#fffe00',pink:'#ff6aff'};
+var COLOR_NAMES={green:'Grün',cyan:'Cyan',yellow:'Gelb',pink:'Pink'};
+var app=document.getElementById('app');
+var BAKED=null;
+try{BAKED=JSON.parse(document.getElementById('cfg').textContent)}catch(e){}
+var fromSetup=false;
+
+function h(tag,props){
+  var e=document.createElement(tag),p=props||{};
+  Object.keys(p).forEach(function(k){
+    var v=p[k];
+    if(k==='class')e.className=v;
+    else if(k==='value'||k==='checked'||k==='disabled'||k==='readOnly')e[k]=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,'');
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  });
+  for(var i=2;i<arguments.length;i++){
+    [].concat(arguments[i]).forEach(function(c){
+      if(c==null||c===false)return;
+      e.append(c.nodeType?c:document.createTextNode(String(c)));
+    });
+  }
+  return e;
+}
+function pad(n){return (n<10?'0':'')+n}
+function todayIso(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fmt(s){var p=String(s).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:s}
+function status(g){var t=todayIso();return t<g.von?'plan':(t>g.bis?'done':'run')}
+function slug(s){
+  var r=String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30).replace(/-+$/,'');
+  return r||'standort';
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---- Konfiguration in Link kodieren / dekodieren ---- */
+function b64u(u8){var s='';for(var i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function encodeCfg(obj){
+  var bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){
+    var cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return 'z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()));
+  }
+  return 'p'+b64u(bytes);
+}
+async function decodeCfg(t){
+  var bytes=unb64u(t.slice(1));
+  if(t[0]==='z'){
+    var ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    bytes=new Uint8Array(await new Response(ds).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function bakedFile(g){
+  var json=JSON.stringify(g).replace(/</g,'\\u003c');
+  return SRC.replace(/(<script type="application\/json" id="cfg">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+json+b})
+            .replace(/<title>[^<]*<\/title>/,'<title>Schnitzeljagd '+g.standort.replace(/[<>&]/g,'')+'</title>');
+}
+function download(name,text){
+  var url=URL.createObjectURL(new Blob([text],{type:'text/html'}));
+  var a=h('a',{href:url,download:name});document.body.append(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+}
+
+/* ---------- Einrichtung ---------- */
+var draft=null;
+function templateDraft(){
+  var a=new Date(),b=new Date();b.setDate(b.getDate()+14);
+  return {standort:'',von:todayIso(a),bis:todayIso(b),email:'',betreff:'Schnitzeljagd '+a.getFullYear(),farbe:'green',intro:'',
+    fragen:[
+      {text:'Wie viele Seminarräume gibt es?',opts:['19','21','23','25'],richtig:2,tipp:'Frag bei der Rezeption nach.'},
+      {text:'Wann wurde das Gebäude errichtet?',opts:['1798','1823','1856','1902'],richtig:1,tipp:'Schau auf die Metallplatte draußen.'},
+      {text:'Wie viele Fahrstühle gibt es?',opts:['1','2','3','4'],richtig:1,tipp:'Schau einfach nach.'},
+      {text:'Löse das Puzzle in Raum 2.23. Wie lautet das Lösungswort?',opts:['Weihnachten','Ostern','Sommer','Silvester'],richtig:0,tipp:'Das Lösungswort ist ein Feiertag.'}
+    ]};
+}
+function emptyQ(){return {text:'',opts:['','','',''],richtig:0,tipp:''}}
+function field(id,label,input){return h('div',{class:'field'},h('label',{for:id},label),input)}
+function textIn(id,key,ph,type){return h('input',{type:type||'text',id:id,value:draft[key],placeholder:ph||'',oninput:function(e){draft[key]=e.target.value}})}
+
+function renderAdmin(resultGame,resultEnc){
+  if(!draft)draft=templateDraft();
+  document.documentElement.style.removeProperty('--accent');
+  var fe=h('div',{id:'formErr'});
+  var colorBox=h('div',{class:'swatches',role:'group','aria-label':'Akzentfarbe'});
+  function drawColors(){
+    colorBox.replaceChildren.apply(colorBox,Object.keys(COLORS).map(function(k){
+      return h('button',{type:'button',class:'swatch','aria-pressed':String(draft.farbe===k),'aria-label':COLOR_NAMES[k],style:'background:'+COLORS[k],onclick:function(){draft.farbe=k;drawColors()}});
+    }));
+  }
+  drawColors();
+  var qHost=h('div',{});
+  function drawQs(){
+    qHost.replaceChildren.apply(qHost,draft.fragen.map(function(q,i){
+      return h('div',{class:'qcard'},
+        h('div',{class:'qhead'},h('h3',{},'Frage '+(i+1)),
+          h('button',{type:'button',class:'btn ghost danger',onclick:function(){draft.fragen.splice(i,1);drawQs()}},'Entfernen')),
+        field('q'+i+'-text','Fragetext',h('input',{type:'text',id:'q'+i+'-text',value:q.text,placeholder:'z. B. Wie viele Fahrstühle gibt es?',oninput:function(e){q.text=e.target.value}})),
+        h('div',{class:'field'},h('span',{class:'lbl'},'Antworten (Punkt = richtige Antwort, leere Felder werden ignoriert)'),
+          q.opts.map(function(o,j){
+            return h('div',{class:'optrow'},
+              h('input',{type:'radio',name:'q'+i+'-r',id:'q'+i+'-r'+j,checked:q.richtig===j,'aria-label':'Antwort '+'ABCD'[j]+' ist richtig',onchange:function(){q.richtig=j}}),
+              h('input',{type:'text',id:'q'+i+'-o'+j,value:o,placeholder:'Antwort '+'ABCD'[j],'aria-label':'Antwort '+'ABCD'[j],oninput:function(e){q.opts[j]=e.target.value}}));
+          })),
+        field('q'+i+'-tipp','Tipp (erscheint nach falschen Versuchen, optional)',h('input',{type:'text',id:'q'+i+'-tipp',value:q.tipp,oninput:function(e){q.tipp=e.target.value}})));
+    }));
+    if(!draft.fragen.length)qHost.append(h('p',{class:'hint-s'},'Noch keine Fragen. Füge mindestens eine hinzu.'));
+  }
+  drawQs();
+  function err(t){fe.replaceChildren(h('div',{class:'msg err',role:'alert'},t))}
+  function validate(){
+    var d=draft;
+    if(!d.standort.trim())return err('Bitte einen Standort eintragen.');
+    if(!d.von||!d.bis)return err('Bitte Beginn und Ende des Zeitraums wählen.');
+    if(d.bis<d.von)return err('Das Ende des Zeitraums liegt vor dem Beginn.');
+    if(!d.fragen.length)return err('Bitte mindestens eine Frage anlegen.');
+    var out=[];
+    for(var i=0;i<d.fragen.length;i++){
+      var q=d.fragen[i],opts=[],ri=-1;
+      q.opts.forEach(function(o,j){var t=o.trim();if(t){if(j===q.richtig)ri=opts.length;opts.push(t)}});
+      if(!q.text.trim())return err('Frage '+(i+1)+': Fragetext fehlt.');
+      if(opts.length<2)return err('Frage '+(i+1)+': Mindestens zwei Antworten nötig.');
+      if(ri<0)return err('Frage '+(i+1)+': Die richtige Antwort ist leer. Wähle eine ausgefüllte Antwort als richtig.');
+      out.push({text:q.text.trim(),opts:opts,richtig:ri,tipp:q.tipp.trim()});
+    }
+    return {standort:d.standort.trim(),von:d.von,bis:d.bis,email:d.email.trim(),betreff:d.betreff.trim()||'Schnitzeljagd',farbe:d.farbe,intro:d.intro.trim(),fragen:out};
+  }
+  var startBtn=h('button',{type:'button',class:'btn',onclick:async function(){
+    fe.replaceChildren();
+    var g=validate();if(!g)return;
+    startBtn.disabled=true;
+    try{var e=await encodeCfg(g);startBtn.disabled=false;renderAdmin(g,e);document.getElementById('result').scrollIntoView()}
+    catch(x){startBtn.disabled=false;err('Konnte das Spiel nicht erstellen.')}
+  }},'Spiel starten');
+  var resultCard=null;
+  if(resultGame){
+    var hostedUrl=location.protocol==='file:'?null:location.href.split('#')[0]+'#g='+resultEnc;
+    var inp=h('input',{type:'text',readOnly:true,id:'gameLink',value:hostedUrl||'',onfocus:function(e){e.target.select()},'aria-label':'Spiel-Link'});
+    var cb=h('button',{type:'button',class:'btn ghost',onclick:function(){
+      var done=function(){cb.textContent='Kopiert';setTimeout(function(){cb.textContent='Link kopieren'},1800)};
+      try{navigator.clipboard.writeText(inp.value).then(done,function(){inp.select()})}catch(e){inp.select()}
+    }},'Link kopieren');
+    resultCard=h('div',{class:'card result',id:'result'},h('h2',{},'Spiel „'+resultGame.standort+'“ ist bereit'),
+      h('p',{style:'margin:0 0 6px'},'1. Spiel-Datei herunterladen und an die Studierenden verteilen (Moodle, Teams, E-Mail). Sie öffnen die Datei im Browser, ohne Anmeldung.'),
+      h('div',{class:'row',style:'margin:10px 0 18px'},
+        h('button',{type:'button',class:'btn',onclick:function(){download('Schnitzeljagd-'+slug(resultGame.standort)+'.html',bakedFile(resultGame))}},'Spiel-Datei herunterladen'),
+        h('button',{type:'button',class:'btn ghost',onclick:function(){fromSetup=true;location.hash='#g='+resultEnc}},'Spiel testen')),
+      h('p',{style:'margin:0 0 6px'},'2. Oder als Link, wenn diese Generator-Datei im Internet liegt (z. B. auf einem Webspace):'),
+      hostedUrl?h('div',{class:'linkrow'},inp,cb)
+        :h('p',{class:'hint-s',style:'margin:0'},'Du hast die Datei gerade lokal geöffnet. Ein Link entsteht erst, wenn du sie auf einen Webspace legst und dort öffnest.'));
+  }
+  app.replaceChildren(
+    h('header',{},h('h1',{class:'glow'},'Campusschnitzeljagd'),h('p',{class:'sub'},'Einrichtung · Standort, Zeitraum und Fragen festlegen, Spiel starten')),
+    h('div',{class:'card'},h('h2',{},'1 · Standort und Zeitraum'),
+      h('div',{class:'grid'},
+        field('f-standort','Standort',textIn('f-standort','standort','z. B. Hannover')),
+        field('f-von','Spielbar ab',textIn('f-von','von','','date')),
+        field('f-bis','Spielbar bis (Einsendeschluss)',textIn('f-bis','bis','','date')),
+        field('f-email','E-Mail für Ergebnisse (optional)',textIn('f-email','email','name@hochschule.de','email')),
+        field('f-betreff','Betreff der E-Mail',textIn('f-betreff','betreff'))),
+      h('div',{class:'field',style:'margin-top:14px'},h('label',{for:'f-intro'},'Begrüßung / Treffpunkt (optional)'),
+        h('textarea',{id:'f-intro',placeholder:'z. B. Startet im Foyer, Haupteingang.',value:draft.intro,oninput:function(e){draft.intro=e.target.value}})),
+      h('div',{class:'field',style:'margin-top:14px'},h('span',{class:'lbl'},'Akzentfarbe'),colorBox)),
+    h('div',{class:'card'},h('h2',{},'2 · Fragen'),
+      h('p',{class:'hint-s',style:'margin:-6px 0 14px'},'Die vier Fragen sind eine Vorlage. Passe sie an deinen Standort an.'),
+      qHost,
+      h('div',{class:'row'},
+        h('button',{type:'button',class:'btn ghost',onclick:function(){draft.fragen.push(emptyQ());drawQs()}},'+ Frage hinzufügen'),
+        h('button',{type:'button',class:'btn ghost',onclick:function(){draft.fragen=[emptyQ()];drawQs()}},'Alle Fragen leeren'))),
+    h('div',{class:'card'},h('h2',{},'3 · Starten'),h('div',{class:'row'},startBtn),fe),
+    resultCard);
+}
+
+/* ---------- Spiel ---------- */
+function renderGame(g){
+  var color=COLORS[g.farbe]||COLORS.green;
+  document.documentElement.style.setProperty('--accent',color);
+  document.title='Schnitzeljagd '+g.standort;
+  var st={screen:'start',mode:null,names:[],qi:0,score:0,attempts:0,wrong:[],fb:null,lock:false,reveal:false,order:[],force:false};
+  var n=g.fragen.length,maxPts=3*n,preview=fromSetup;
+  function maxA(){return Math.min(3,g.fragen[st.qi].opts.length-1)}
+  function show(){
+    if(st.screen==='start')return drawStart();
+    if(st.screen==='names')return drawNames();
+    if(st.screen==='quiz')return drawQuiz();
+    drawEnd();
+  }
+  function head(){return h('header',{},h('h1',{class:'glow'},'Campusschnitzeljagd'),h('p',{class:'sub',style:'font-size:1.25rem;color:var(--fg);text-transform:uppercase;letter-spacing:1px'},g.standort))}
+  function drawStart(){
+    var s=status(g),open=s==='run'||st.force;
+    app.replaceChildren(head(),h('div',{class:'card center'},
+      h('p',{class:'sub',style:'margin:0'},'Zeitraum: '+fmt(g.von)+' bis '+fmt(g.bis)+' · '+n+' Fragen'),
+      g.intro?h('p',{style:'white-space:pre-wrap;margin:16px 0 0'},g.intro):null,
+      s==='plan'&&!st.force?h('div',{class:'msg',style:'border-color:var(--warn);color:var(--warn)'},'Die Schnitzeljagd startet am '+fmt(g.von)+'. Komm dann wieder.'):null,
+      s==='done'&&!st.force?h('div',{class:'msg err'},'Die Schnitzeljagd ist seit dem '+fmt(g.bis)+' beendet.'):null,
+      open?h('div',null,h('p',{class:'lbl',style:'margin-top:22px'},'Spielmodus'),
+        h('div',{class:'mode'},
+          h('button',{type:'button',class:'btn',onclick:function(){st.mode='solo';st.screen='names';show()}},'Solo'),
+          h('button',{type:'button',class:'btn',onclick:function(){st.mode='team';st.screen='names';show()}},'Team'))):null,
+      (!open&&preview)?h('div',{class:'mode'},h('button',{type:'button',class:'btn ghost',onclick:function(){st.force=true;show()}},'Trotzdem testen')):null),
+      preview?h('p',{class:'center'},h('a',{href:'#'},'← Zur Einrichtung')):null);
+  }
+  function drawNames(){
+    var err=h('div',{});var cnt=2;var inputs=h('div',{});
+    function memberFields(){
+      inputs.replaceChildren.apply(inputs,[].concat(
+        st.mode==='team'?[h('div',{class:'field',style:'margin-bottom:14px'},h('label',{for:'teamName'},'Teamname'),h('input',{type:'text',id:'teamName',maxlength:'40'}))]:[],
+        Array.apply(null,{length:st.mode==='team'?cnt:1}).map(function(_,i){
+          return h('div',{class:'field',style:'margin-bottom:14px'},h('label',{for:'m'+i},st.mode==='team'?'Spieler '+(i+1):'Dein Name'),h('input',{type:'text',id:'m'+i,maxlength:'40'}));
+        })));
+    }
+    memberFields();
+    var sel=st.mode==='team'?h('div',{class:'field',style:'margin-bottom:14px'},h('label',{for:'cnt'},'Anzahl Spieler (max. 3)'),
+      h('select',{id:'cnt',onchange:function(e){cnt=parseInt(e.target.value,10);memberFields()}},h('option',{value:'2'},'2'),h('option',{value:'3'},'3'))):null;
+    var form=h('form',{onsubmit:function(e){
+      e.preventDefault();
+      var names=[],tn=document.getElementById('teamName');
+      if(tn)names.push(tn.value.trim());
+      for(var i=0;i<(st.mode==='team'?cnt:1);i++)names.push(document.getElementById('m'+i).value.trim());
+      if(names.some(function(x){return !x}))return err.replaceChildren(h('div',{class:'msg err',role:'alert'},'Bitte alle Namen ausfüllen.'));
+      st.names=names;st.score=0;st.qi=0;beginQuestion();st.screen='quiz';show();
+    }},sel,inputs,err,h('div',{class:'row',style:'margin-top:8px'},h('button',{type:'submit',class:'btn'},'Spiel starten'),
+      h('button',{type:'button',class:'btn ghost',onclick:function(){st.screen='start';show()}},'Zurück')));
+    app.replaceChildren(head(),h('div',{class:'card'},h('h2',{style:'text-align:center;margin-bottom:18px'},'Deine Informationen'),form));
+  }
+  function beginQuestion(){
+    st.attempts=0;st.wrong=[];st.fb=null;st.lock=false;st.reveal=false;
+    st.order=shuffle(g.fragen[st.qi].opts.map(function(_,i){return i}));
+  }
+  function drawQuiz(){
+    var q=g.fragen[st.qi],left=maxA()-st.attempts;
+    var showTip=q.tipp&&st.attempts>=Math.min(2,maxA());
+    app.replaceChildren(head(),h('div',{class:'card'},
+      h('div',{class:'meta'},h('span',{},'Frage '+(st.qi+1)+' von '+n),h('span',{},'Punkte: ',h('b',{style:'color:var(--accent)'},st.score+' / '+maxPts))),
+      h('div',{class:'progress',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(n),'aria-valuenow':String(st.qi+1)},h('i',{style:'width:'+((st.qi+1)/n*100)+'%'})),
+      st.mode==='team'?h('div',{class:'team'},st.names.map(function(x,i){return h('div',{},i===0?h('strong',{},x):x)})):null,
+      h('div',{class:'qtext'},q.text),
+      h('div',{class:'opts'},st.order.map(function(oi,pos){
+        var cls='opt'+(st.wrong.indexOf(oi)>-1?' wrong':'')+((st.reveal||(st.fb&&st.fb.ok))&&oi===q.richtig?' right':'');
+        return h('button',{type:'button',class:cls,disabled:st.lock||st.wrong.indexOf(oi)>-1,onclick:function(){choose(oi)}},h('b',{},'ABCD'[pos]),q.opts[oi]);
+      })),
+      (!st.lock&&left>0)?h('p',{class:'center hint-s',style:'margin-top:14px'},'Versuche verbleibend: '+left):null,
+      showTip?h('div',{class:'tip'},h('div',{class:'lbl'},'Tipp'),q.tipp):null,
+      st.fb?h('div',{class:'fb '+(st.fb.ok?'ok':'no'),role:'status'},st.fb.text):null));
+  }
+  function choose(oi){
+    if(st.lock)return;
+    var q=g.fragen[st.qi];st.attempts++;
+    if(oi===q.richtig){
+      var p=Math.max(1,4-st.attempts);st.score+=p;st.lock=true;st.fb={ok:true,text:'✓ Richtig! +'+p+(p===1?' Punkt':' Punkte')};
+      drawQuiz();setTimeout(next,1400);
+    }else{
+      st.wrong.push(oi);
+      if(st.attempts>=maxA()){st.lock=true;st.reveal=true;st.fb={ok:false,text:'✗ Falsch. Richtig ist: '+q.opts[q.richtig]};drawQuiz();setTimeout(next,2600)}
+      else{st.fb={ok:false,text:'✗ Leider falsch. Versuch es noch einmal!'};drawQuiz()}
+    }
+  }
+  function next(){
+    st.qi++;
+    if(st.qi<n){beginQuestion();drawQuiz()}
+    else{st.screen='end';show();confetti()}
+  }
+  function drawEnd(){
+    var dl=[
+      g.email?h('dt',{},'E-Mail'):null,g.email?h('dd',{},g.email,' ',h('a',{href:'mailto:'+g.email+'?subject='+encodeURIComponent(g.betreff)},'(Mail öffnen)')):null,
+      g.email?h('dt',{},'Betreff (unbedingt erforderlich)'):null,g.email?h('dd',{},g.betreff):null,
+      h('dt',{},'Einsendeschluss'),h('dd',{},fmt(g.bis))];
+    app.replaceChildren(h('div',{class:'card center'},
+      h('h1',{class:'glow',style:'font-size:clamp(1.6rem,6vw,2.2rem)'},'Glückwunsch!'),
+      h('p',{class:'sub'},'Du hast die Schnitzeljagd in '+g.standort+' abgeschlossen.'),
+      h('div',{class:'team',style:'margin-top:22px'},h('div',{class:'lbl',style:'margin-bottom:6px'},'Teilnehmende'),
+        st.names.map(function(x,i){return h('div',{},st.mode==='team'&&i===0?h('strong',{},x):x)})),
+      h('div',{class:'final'},st.score+' / '+maxPts),h('p',{class:'sub'},'Punkte'),
+      h('div',{class:'box'},h('h2',{style:'color:var(--accent);margin-bottom:6px'},'Ergebnis einsenden'),
+        h('p',{style:'margin:8px 0 0'},g.email?'Mache einen Screenshot dieser Seite und sende ihn per E-Mail:':'Mache einen Screenshot dieser Seite und zeige ihn deiner Betreuung.'),
+        h('dl',{style:'margin:0'},dl)),
+      h('div',{class:'mode'},h('button',{type:'button',class:'btn',onclick:function(){st.screen='start';st.mode=null;show()}},'Nochmal spielen')),
+      preview?h('p',{},h('a',{href:'#'},'← Zur Einrichtung')):null));
+  }
+  function confetti(){
+    var it=['🎉','🎊','⭐','✨','🌟','💫'];
+    for(var i=0;i<30;i++)(function(i){setTimeout(function(){
+      var c=h('div',{class:'confetti'},it[Math.floor(Math.random()*it.length)]);
+      c.style.left=Math.random()*100+'vw';c.style.fontSize=(1+Math.random())+'rem';
+      document.body.appendChild(c);setTimeout(function(){c.remove()},3000);
+    },i*50)})(i);
+  }
+  show();
+}
+
+/* ---------- Routing ---------- */
+function note(title,text){
+  app.replaceChildren(h('header',{},h('h1',{class:'glow'},'Campusschnitzeljagd')),h('div',{class:'card center'},h('h2',{style:'margin-bottom:10px'},title),h('p',{class:'sub'},text)));
+}
+async function route(){
+  if(BAKED)return renderGame(BAKED);
+  var m=/^#g=([zp][A-Za-z0-9_-]+)$/.exec(location.hash);
+  window.scrollTo(0,0);
+  if(m){
+    try{var g=await decodeCfg(m[1]);if(!g||!g.fragen||!g.fragen.length)throw 0;return renderGame(g)}
+    catch(e){return note('Link ungültig','Dieser Spiel-Link ist unvollständig. Bitte frage nach dem aktuellen Link.')}
+  }
+  fromSetup=false;
+  renderAdmin();
+}
+window.addEventListener('hashchange',function(){if(!BAKED)route()});
+route();
+})();
+</script>
+</body>
+</html>
